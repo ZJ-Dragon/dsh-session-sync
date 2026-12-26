@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-26
+
+### Fixed
+
+- **Scoped Client module registration.** After the package was renamed to `@zenux/dsh-session-sync`, `client.js` still registered itself as `dsh-session-sync`; the Client Module Loader therefore rejected it with “loaded without registering @zenux/dsh-session-sync”. The loader id now matches the scoped package name (the settings locale namespace remains the internal `dsh-session-sync`).
+
 ## [0.5.0] - 2026-12-26
 
 ### Added

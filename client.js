@@ -5,7 +5,7 @@
 // volatile form 读写：Host 侧把 `Config` 的 live 字段标成 `.volatile()`，这里
 // 只是它们的呈现层；路径/后端等改动会在下一次同步操作时由 Host 惰性重建引擎。
 window.__ModuleLoader__.load({
-  id: 'dsh-session-sync',
+  id: '@zenux/dsh-session-sync',
   factory(require) {
     const React = require('react')
     const h = React.createElement

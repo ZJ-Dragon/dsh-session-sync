@@ -33,7 +33,7 @@ function loadClient() {
 
 test('client.js registers the Settings section and Plugins config page, deferring config reads', () => {
   const { spec, React } = loadClient()
-  assert.equal(spec.id, 'dsh-session-sync')
+  assert.equal(spec.id, '@zenux/dsh-session-sync')
   const plugin = spec.factory((name) => {
     assert.equal(name, 'react')
     return React
