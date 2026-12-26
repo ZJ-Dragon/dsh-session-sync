@@ -1,0 +1,77 @@
+# @zenux/dsh-session-sync bundle patch: mount the session-sync plugin.
+#
+# Every key below is a Config field (Schemastery schema); invalid values fail
+# the profile load loudly. See README.md "Configuration" for the full table.
+# The shipped profiles (web/headless/sdk/acp) already compose the storage
+# stack (storage + storage-json + storage-domain) through the dsh-base
+# bundle, so the patch mounts only the plugin row. A bare profile without
+# dsh-base must compose the storage stack itself; until it does, the plugin
+# row stays pending (waiting for service: storageDomain).
+- insert:
+    - id: session-sync
+      name: '@zenux/dsh-session-sync'
+      config:
+        enabled: true
+        # backend: git = plaintext mirror transport; encrypted = age-encrypted
+        # mirror content (encrypt-then-push). 'object-storage' is reserved and
+        # fails loud at load.
+        backend: git
+        # Root of the DSH session store to mirror ('' = $DSH_HOME/sessions).
+        sessionRoot: ''
+        # Local git worktree that mirrors sessionRoot ('' = $DSH_HOME/dsh-session-sync/repo).
+        repoDir: ''
+        # Required before any pull/push (status works without one).
+        remote: ''
+        branch: main
+        gitBin: git
+        # age settings for backend: encrypted. ageBin is probed at first use;
+        # missing age / empty ageRecipient / empty ageIdentity degrades to
+        # plaintext git with an explicit warning (never hard-depends on age).
+        ageBin: age
+        ageRecipient: ''
+        ageIdentity: ''
+        # Ignore Workspace-archived sessions: they are not mirrored, restored,
+        # or pushed; existing mirror/remote copies are preserved. Toggling this
+        # live field triggers one status refresh + push immediately.
+        ignoreArchived: false
+        # Default manual-sync conflict scheme: union (keep both), remote
+        # (cloud wins conflicting files), or local (local wins).
+        conflictStrategy: union
+        # Auto modes: pull once when the plugin mounts; push after every
+        # closed turn; periodic pull every N minutes (0 = off). Auto runs are
+        # covered by the config grant and never re-confirm.
+        autoPullOnStart: false
+        autoPushOnTurnEnd: false
+        # Upper bound (ms) for waiting on the host's session durability barrier
+        # (ctx.sessions.flush) before an auto push. The JSONL writer batches live
+        # events for up to 200 ms, so a push issued exactly at turn/end can miss
+        # the final event; on timeout the plugin logs and pushes the current
+        # on-disk snapshot anyway. 0 = do not wait.
+        durabilityTimeoutMs: 2000
+        pullIntervalMinutes: 0
+        # Confirmation channel for /sync pull|push and the sync_* tools:
+        # auto (userQuestions first, then approval) · userQuestions · approval.
+        # Read-only surfaces (status/diff/log) never ask.
+        confirmVia: auto
+        # Restore-time cwd projection (cross-OS sessions). Each entry maps an
+        # origin-device prefix to a local path; longest matching prefix wins and
+        # prefixes end on a path-segment boundary (C:\Users\me2 does not match
+        # C:\Users\me). The mirror keeps the origin device's bytes; only the
+        # restored local copy carries the local cwd. Cross-platform cwds with no
+        # entry are shown read-only under <sessionRoot>/--unmapped--.
+        cwdMap: []
+        # Mirror symbolic links whose realpath stays inside sessionRoot
+        # (Android/proot link2symlink hosts). Default false keeps "never follow
+        # symlinks"; skipped links are counted and listed in sync_status.
+        followSessionSymlinks: false
+        # Subprocess tuning: grace period for git kills, per-command timeout,
+        # and the per-stream collected-output cap.
+        graceMs: 10000
+        commandTimeoutMs: 120000
+        maxOutputBytes: 262144
+        # Identity for commits created by the plugin.
+        commitName: dsh-session-sync
+        commitEmail: dsh-session-sync@localhost
+        # Surface switches: register the /sync command and the sync_* tools.
+        registerCommand: true
+        registerTools: true
