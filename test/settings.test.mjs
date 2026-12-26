@@ -13,7 +13,7 @@ import * as plugin from '../index.mjs'
 const { Config, readConfig, resolveConfig, makeSyncStatusTool, makeSyncPullTool, makeSyncPushTool } = plugin
 
 test('volatile Config fields expose live references and plain snapshots', () => {
-  const parsed = new Config({ remote: 'git@example.com:me/sessions.git', durabilityTimeoutMs: 1234, backend: 'encrypted' })
+  const parsed = new Config({ remote: 'git@example.com:me/sessions.git', durabilityTimeoutMs: 1234, backend: 'encrypted', sessionRoot: '/tmp/sessions', repoDir: '/tmp/repo' })
   assert.equal(typeof parsed.remote, 'object')
   assert.equal(typeof parsed.remote.get, 'function')
   assert.equal(parsed.remote.get(), 'git@example.com:me/sessions.git')
@@ -28,14 +28,14 @@ test('volatile Config fields expose live references and plain snapshots', () => 
   assert.equal(resolved.durabilityTimeoutMs, 1234)
   assert.equal(resolved.backend, 'encrypted')
   assert.equal(resolved.conflictStrategy, 'union')
-  assert.equal(resolveConfig(/** @type {any} */ ({ conflictStrategy: 'remote' })).conflictStrategy, 'remote')
-  assert.equal(resolveConfig(/** @type {any} */ ({ ignoreArchived: true })).ignoreArchived, true)
+  assert.equal(resolveConfig(/** @type {any} */ ({ conflictStrategy: 'remote', sessionRoot: '/tmp/sessions', repoDir: '/tmp/repo' })).conflictStrategy, 'remote')
+  assert.equal(resolveConfig(/** @type {any} */ ({ ignoreArchived: true, sessionRoot: '/tmp/sessions', repoDir: '/tmp/repo' })).ignoreArchived, true)
 })
 
 test('readConfig accepts plain Config objects used by tests and older callers', () => {
   const plain = readConfig({ remote: 'git@example.com:me/sessions.git', branch: 'main' })
   assert.deepEqual(plain, { remote: 'git@example.com:me/sessions.git', branch: 'main' })
-  assert.equal(resolveConfig({ durabilityTimeoutMs: 0 }).durabilityTimeoutMs, 0)
+  assert.equal(resolveConfig({ durabilityTimeoutMs: 0, sessionRoot: '/tmp/sessions', repoDir: '/tmp/repo' }).durabilityTimeoutMs, 0)
 })
 
 test('sync_status accepts a lazy engine getter', async () => {
