@@ -13,7 +13,7 @@ Current version `0.6.0`.
 
 A pure host-side sync plugin for DeepSeek Harness: session files are copied as opaque bytes, divergence is resolved by an append-only three-way merge, and the remote is yours (plaintext git by default, optional age encryption) — no cloud service, no third-party storage.
 
-Last verified on DeepSeek Harness `0.4.0-rc.1` (2026-12-26): the 0.4 SessionData fork, ToolsService, and LLM type-entry changes are adapted; the 0.2/0.3 path is retained.
+Last verified on DeepSeek Harness `0.4.0-rc.1` (2026-12-27): the 0.4 SessionData fork, ToolsService, and LLM type-entry changes are adapted; the 0.2/0.3 path is retained.
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -317,7 +317,7 @@ The mirror **never follows symbolic links** by default (a safety boundary). Andr
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness `0.4.0-rc.1` (verified 2026-12-26: full gate chain and runtime load; tests pinned to `0.4.0-rc.1`). `engines.dsh` accepts `>=0.2.0-0 <0.4.0-0 \|\| >=0.4.0-rc.1 <0.5.0-0`; 0.2/0.3 keep the legacy `SessionStore.fork` path, while 0.4 uses SessionData fork (`readonlyView().fork`) and `ToolsService.getAll`. |
+| Harness | DeepSeek Harness `0.4.0-rc.1` (verified 2026-12-27: full gate chain and runtime load; tests pinned to `0.4.0-rc.1`). `engines.dsh` accepts `>=0.2.0-0 <0.4.0-0 \|\| >=0.4.0-rc.1 <0.5.0-0`; 0.2/0.3 keep the legacy `SessionStore.fork` path, while 0.4 uses SessionData fork (`readonlyView().fork`) and `ToolsService.getAll`. |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | Platforms | Anywhere `git` and DSH run (git-based mirror; no platform-specific code) |
 | Model | Text-only models fully supported; no vision or extra model capability required |

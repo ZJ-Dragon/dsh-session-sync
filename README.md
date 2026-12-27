@@ -13,7 +13,7 @@
 
 面向 DeepSeek Harness 的纯主机端同步插件：会话文件按不透明字节复制，append-only 三方合并，远端由你选（默认明文 git，可选 age 加密），无云服务、无第三方存储。
 
-最近一次核验：DeepSeek Harness `0.4.0-rc.1`（2026-12-26）；0.4 的 SessionData fork、ToolsService 与 LLM 类型入口变更已适配，0.2/0.3 路径保留。
+最近一次核验：DeepSeek Harness `0.4.0-rc.1`（2026-12-27）；0.4 的 SessionData fork、ToolsService 与 LLM 类型入口变更已适配，0.2/0.3 路径保留。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -317,7 +317,7 @@ cwdMap:
 
 | 项目 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `0.4.0-rc.1`（2026-12-26 已核验：完整门控链与本机运行期加载；测试钉在 `0.4.0-rc.1`）。`engines.dsh` 接受 `>=0.2.0-0 <0.4.0-0 \|\| >=0.4.0-rc.1 <0.5.0-0`；0.2/0.3 保留旧 `SessionStore.fork` 路径，0.4 改用 SessionData fork（`readonlyView().fork`）与 `ToolsService.getAll`。 |
+| Harness | DeepSeek Harness `0.4.0-rc.1`（2026-12-27 已核验：完整门控链与本机运行期加载；测试钉在 `0.4.0-rc.1`）。`engines.dsh` 接受 `>=0.2.0-0 <0.4.0-0 \|\| >=0.4.0-rc.1 <0.5.0-0`；0.2/0.3 保留旧 `SessionStore.fork` 路径，0.4 改用 SessionData fork（`readonlyView().fork`）与 `ToolsService.getAll`。 |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | 平台 | 任何能运行 `git` 和 DSH 的环境（基于 git 镜像；无平台特定代码） |
 | 模型 | 纯文本模型即可完整支持；无需视觉或额外模型能力 |

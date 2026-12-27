@@ -11,7 +11,7 @@
 
 Um plugin de sincronização puramente host-side para DeepSeek Harness: os arquivos de sessão são copiados como bytes opacos, a divergência é resolvida por um merge de três vias append-only e o remoto é seu (git em texto plano por padrão, criptografia age opcional) — sem serviço na nuvem, sem armazenamento de terceiros.
 
-Última verificação: DeepSeek Harness `0.4.0-rc.1` (2026-12-26): adaptados o fork de sessão com SessionData, o ToolsService e a entrada de tipos LLM do 0.4; o caminho 0.2/0.3 é mantido.
+Última verificação: DeepSeek Harness `0.4.0-rc.1` (2026-12-27): adaptados o fork de sessão com SessionData, o ToolsService e a entrada de tipos LLM do 0.4; o caminho 0.2/0.3 é mantido.
 
 [Instalar](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -316,7 +316,7 @@ O espelho **nunca segue links simbólicos** por padrão (limite de segurança). 
 
 | Superfície | Estado |
 |---|---|
-| Harness | DeepSeek Harness `0.4.0-rc.1` (verificado em 2026-12-26: cadeia completa de portas e carga em tempo de execução; testes fixados em `0.4.0-rc.1`). `engines.dsh` aceita `>=0.2.0-0 <0.4.0-0 \|\| >=0.4.0-rc.1 <0.5.0-0`; 0.2/0.3 mantêm o caminho `SessionStore.fork` e 0.4 usa o fork de SessionData (`readonlyView().fork`) e `ToolsService.getAll`. |
+| Harness | DeepSeek Harness `0.4.0-rc.1` (verificado em 2026-12-27: cadeia completa de portas e carga em tempo de execução; testes fixados em `0.4.0-rc.1`). `engines.dsh` aceita `>=0.2.0-0 <0.4.0-0 \|\| >=0.4.0-rc.1 <0.5.0-0`; 0.2/0.3 mantêm o caminho `SessionStore.fork` e 0.4 usa o fork de SessionData (`readonlyView().fork`) e `ToolsService.getAll`. |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | Plataformas | Onde quer que `git` e DSH rodem (espelho baseado em git; sem código específico de plataforma) |
 | Modelo | Modelos apenas de texto totalmente suportados; nenhuma visão ou capacidade extra de modelo é necessária |
