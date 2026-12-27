@@ -11,12 +11,12 @@
 
 DeepSeek Harness के लिए शुद्ध host-side सिंक प्लगइन: सत्र फ़ाइलें अपारदर्शी बाइट्स के रूप में कॉपी होती हैं, विचलन append-only तीन-तरफ़ा merge से सुलझता है, और रिमोट आपका अपना होता है (डिफ़ॉल्ट रूप से plaintext git, वैकल्पिक age एन्क्रिप्शन) — कोई क्लाउड सेवा नहीं, कोई तृतीय-पक्ष संग्रहण नहीं।
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.1` (2026-11-22).
+अंतिम सत्यापन: DeepSeek Harness `0.4.0-rc.1` (2026-12-26): 0.4 के SessionData fork, ToolsService और LLM type-entry बदलाव अनुकूलित हैं; 0.2/0.3 पथ बरकरार है।
 
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.1.2%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.0%20%3C0.5.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
 [![npm](https://img.shields.io/npm/v/@zenux/dsh-session-sync?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/@zenux/dsh-session-sync)
 [![CI](https://img.shields.io/github/actions/workflow/status/ZJ-Dragon/dsh-session-sync/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/ZJ-Dragon/dsh-session-sync/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-339933?style=flat-square&labelColor=2B3245)](#संगतता)
@@ -316,7 +316,7 @@ cwdMap:
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.2-rc.4` (GitHub tag, 2026-11-18 को सत्यापित: पिन किए गए `0.1.7-rc.2` peers के विरुद्ध पूरी गेट श्रृंखला)। npm निर्भरता पंक्ति `0.1.7-rc.2`, peers `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.2-0 <0.3.0`। (2026-11-18 को अनुकूलित): टकराव fork सूचना प्लगइन का अपना producer-owned संदेश source kind रखती है — harness ने साझा `plugin` kind रिटायर कर दिया और पढ़ते समय उसे अस्वीकार करता है। |
+| Harness | DeepSeek Harness `0.4.0-rc.1` (2026-12-26 को सत्यापित: पूरी गेट श्रृंखला और रनटाइम लोड; परीक्षण `0.4.0-rc.1` पर पिन किए गए हैं)। `engines.dsh` `>=0.2.0-0 <0.4.0-0 \|\| >=0.4.0-rc.1 <0.5.0-0` स्वीकार करता है; 0.2/0.3 पुराना `SessionStore.fork` पथ रखते हैं और 0.4 SessionData fork (`readonlyView().fork`) तथा `ToolsService.getAll` का उपयोग करता है। |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | प्लेटफ़ॉर्म | जहाँ भी `git` और DSH चलते हैं (git-आधारित मिरर; कोई प्लेटफ़ॉर्म-विशिष्ट कोड नहीं) |
 | मॉडल | केवल-पाठ मॉडल पूरी तरह समर्थित; किसी दृष्टि या अतिरिक्त मॉडल क्षमता की आवश्यकता नहीं |

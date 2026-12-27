@@ -120,7 +120,7 @@
 
 1. `planMerge` 把逐路径裁决汇总成 `resolutions` 与计数；git 后端按 `checkout --ours/--theirs -- <path>` 落盘，encrypted 后端按同样语义在内存树上合并。
 2. fork 文件名固定为 `<basename>.remote-fork-<UTC yyyyMMddHHmmss>-<deviceShort>`（`FORK_NAME_RE`），时间戳必须 14 位数字；两侧都缺失/命名不合规会退回纪元戳或 `unknown`，不会静默覆盖。
-3. `handleForks` 按会话归并 fork 路径：目标会话不在 live store 或轮次状态不可用（`openTurnFromProjection` 返回 `undefined`）时跳过会话级 fork，文件级两边保留恒成立；只有明确“无开放轮次”才 `ctx.sessions.fork()` 并 `injectForkNotice`。
+3. `handleForks` 按会话归并 fork 路径：目标会话不在 live store 或轮次状态不可用（`openTurnFromProjection` 返回 `undefined`）时跳过会话级 fork，文件级两边保留恒成立；只有明确“无开放轮次”才调用 `forkLiveSession`（0.4 走 `readonlyView().fork` + `prepare/flush/enter/announce`，旧宿主走 `ctx.sessions.fork`）并 `injectForkNotice`；两个后端都会 `await onForks`，pull 返回前完成会话级 fork。
 4. 会话级 fork 通知是持久的 `user/message`，source 为插件自有 `dsh-session-sync`（`form: 'notice'`），追加失败只吞掉警告，绝不把成功 pull 变成失败。
 5. 任何路径的字节都不会被静默丢弃；这是整个项目的最高不变量。
 

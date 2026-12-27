@@ -22,7 +22,9 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Session, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import { checkSessionLog, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import { Session } from '@deepseek-ai/dsh-session-store'
 import {
   assertV4RowAdmission,
   releasedV4SessionFormatCodec,
@@ -40,7 +42,7 @@ const NOTICE_SUMMARY = 'session-sync conflict fork'
 const SESSION_ID = 'readback-s1'
 
 /**
- * 核心 `SessionHeader`（`Session.fromRestore` 用）：`id` 品牌化、`version` 是字面量 4。
+ * 核心 `SessionHeader`（`Session.fromData` 读回用）：`id` 品牌化、`version` 是字面量 4。
  * @type {import('@deepseek-ai/dsh-session').SessionHeader}
  */
 const SESSION_HEADER = { version: 4, id: SessionId(SESSION_ID), createdAt: 1, delegationDepth: 0, isSeeded: false }
@@ -135,14 +137,18 @@ test('the host encodes the notice back to a physical row', () => {
   assert.doesNotThrow(() => releasedV4SessionFormatCodec.encodeEvent(row))
 })
 
-test('Session.fromRestore reads the notice back and derives it for the model', () => {
-  const session = Session.fromRestore(
+test('Session.fromData reads the notice back and derives it for the model', () => {
+  // DSH 0.4：`Session.fromRestore` 已移除，用 `checkSessionLog` + ArraySessionData
+  // 构造数据，再走 `Session.fromData(data, { mode: 'restore' })`。
+  const log = checkSessionLog(
     SessionId(SESSION_ID),
-    [row],
     { ...SESSION_HEADER },
+    [row],
     SessionLogOffset(0),
     'shared-frozen',
   )
+  const data = new ArraySessionData(log, /** @type {any} */ ({}))
+  const session = Session.fromData(data, { mode: 'restore' })
   const messages = session.deriveMessages()
   assert.equal(messages.length, 1)
   assert.equal(messages[0].role, 'user')

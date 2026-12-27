@@ -1,6 +1,9 @@
 // types.d.ts — dsh-session-sync 类型契约（会话事件声明合并 + 消息 source 声明合并
 // + 配置类型）。
 
+// 载入 `Session.readonlyView()` 的声明增强（DSH 0.4 会话分叉经 SessionData）。
+import type {} from '@deepseek-ai/dsh-session-data'
+
 /**
  * 消息 source 的声明合并（宿主 0.1.7 起 `MessageSourceMap` 是 producer-owned 的
  * 可合并扩展联合，没有共享兜底 `plugin` kind）。
@@ -15,9 +18,9 @@
  * `{ form: 'notice', summary }` 完全一致（行为不变，仅换 kind）。
  * @see test/source-readback.test.mjs —— 运行期读回闸（类型门禁之外的唯一判据）。
  */
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
-    'dsh-session-sync': { kind: 'dsh-session-sync' } & import('@deepseek-ai/dsh-llm').ContextFormed
+    'dsh-session-sync': { kind: 'dsh-session-sync' } & import('@deepseek-ai/dsh-llm/types').ContextFormed
   }
 }
 

@@ -7,15 +7,15 @@ packages:
 # Force one copy of the bare peer edges. `@deepseek-ai/cordis`,
 # `@deepseek-ai/cosmokit` and `@deepseek-ai/schemastery` reach this package as
 # transitive peers (cordis → cosmokit; schemastery → cosmokit), so without an
-# override pnpm can hoist a second version and the type graph forks. `cordis`
-# must be 4.0.3: 4.0.2 does not export `Volatile`, and
-# `@deepseek-ai/dsh-session-format-v3-to-v4` peer-requires `^4.0.3`.
+# override pnpm can hoist a second version and the type graph forks. The pins
+# follow the DSH 0.4.0-rc.1 dependency wave: cordis 4.3.0 (cosmokit ~1.11.0) and
+# schemastery 3.21.0.
 # The self-referential entry keeps any dependency on this package resolving to
 # the workspace copy instead of a second published one.
 overrides:
-  '@deepseek-ai/cordis': 4.1.0
-  '@deepseek-ai/cosmokit': 1.9.0
-  '@deepseek-ai/schemastery': 3.19.0
+  '@deepseek-ai/cordis': 4.3.0
+  '@deepseek-ai/cosmokit': 1.11.0
+  '@deepseek-ai/schemastery': 3.21.0
   dsh-session-sync: link:.
 minimumReleaseAgeExclude:
   - '@deepseek-ai/*'

@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
+### Added
+
+- **DeepSeek Harness 0.4 support (verified on 0.4.0-rc.1).** `engines.dsh` now also accepts `>=0.4.0-rc.1 <0.5.0-0`, and every `@deepseek-ai/dsh-*` peer range gains the same window while keeping the 0.2/0.3 ranges. devDependencies move to the 0.4.0-rc.1 wave; the workspace overrides now pin cordis 4.3.0, cosmokit 1.11.0 and schemastery 3.21.0. The optional `@deepseek-ai/dsh-session-data` peer is types-only and marked optional, so older hosts keep installing without it.
+
+### Changed
+
+- **Session-level conflict forks use the 0.4 SessionData API.** `SessionStore.fork` and `ctx.sessions.create` were removed in 0.4. The conflict fork now calls `session.readonlyView().fork(childId, { at })`, then `prepare → flush → enter → announce`; older hosts keep the synchronous `ctx.sessions.fork` fallback. Pull awaits this session-level fork before returning, preserving the previous ordering of the `sync/conflict` event and the fork notice.
+- **LLM map declarations moved to `@deepseek-ai/dsh-llm/types`** as the v0.4.0-alpha.3 guide requires. `SessionStore` now resolves from `@deepseek-ai/dsh-session-store`, and the source read-back gate constructs its Session with `checkSessionLog` + `ArraySessionData` + `Session.fromData` (the removed `Session.fromRestore` replacement).
+- **Test and loader compositions follow the 0.4 services.** The Loader fixture mounts `dsh-session-store`, `dsh-session-data-persisted`, `dsh-session-projection` and the native tool registry; the loader reads `ToolsService.getAll()` instead of the removed `schemas()`. Durability and lifecycle tests create live sessions through the real `sessionData` service, and a new session-fork regression suite covers both the 0.4 SessionData path and the legacy `SessionStore.fork` fallback.
+
 ## [0.5.1] - 2026-12-26
 
 ### Fixed

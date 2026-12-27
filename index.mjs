@@ -22,7 +22,7 @@ import { access, readFile } from 'node:fs/promises'
 import { constants as fsConstants } from 'node:fs'
 import path from 'node:path'
 import Schema from '@deepseek-ai/schemastery'
-import { KNOWN_SESSION_EVENT_TYPES } from '@deepseek-ai/dsh-session'
+import { KNOWN_SESSION_EVENT_TYPES, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import {
@@ -847,6 +847,40 @@ export function injectForkNotice(child, forkPaths, parentId) {
 }
 
 /**
+ * 在 live store 里 fork 一个会话。DSH 0.4 起 `SessionStore.fork` 已移除：
+ * 用 `readonlyView().fork` 生成子数据，再 `prepare → flush → enter → announce`；
+ * 旧宿主仍走同步的 `ctx.sessions.fork`。
+ * @param {any} ctx - Cordis 上下文（需有 `sessions` 服务）。
+ * @param {any} session - 父会话。
+ * @returns {Promise<any>} 子会话（已进入 store）。
+ */
+export async function forkLiveSession(ctx, session) {
+  const legacyFork = /** @type {any} */ (ctx.sessions).fork
+  if (typeof legacyFork === 'function') return legacyFork.call(ctx.sessions, session)
+  const view = session.readonlyView()
+  if (view.seq <= 0) throw new Error('session has no stored event to fork')
+  const childId = SessionId(`session-${randomUUID()}`)
+  const data = await view.fork(childId, { at: SessionSeq(view.seq - 1) })
+  /** @type {(() => void) | undefined} */
+  let detach
+  try {
+    const child = ctx.sessions.prepare(data, { mode: 'create' })
+    await data.flush()
+    detach = ctx.sessions.enter(child)
+    ctx.sessions.announce(child)
+    return child
+  } catch (error) {
+    try {
+      detach?.()
+    } catch {
+      // 回滚 detach 失败不覆盖原始错误。
+    }
+    await data.close().catch(() => undefined)
+    throw error
+  }
+}
+
+/**
  * 插件挂载。enabled:false 时不注册任何东西；非法配置在加载期响亮抛错。
  * @param {import('@deepseek-ai/cordis').Context} ctx - Cordis 上下文。
  * @param {Partial<Config>} [config] - 插件配置。
@@ -943,7 +977,7 @@ export function apply(ctx, config = {}) {
   }
 
   /** fork 文件产生回调：尝试把冲突会话在会话层面 fork（安全时）。 */
-  function handleForks(forkPaths) {
+  async function handleForks(forkPaths) {
     const bySession = new Map()
     let unmapped = 0
     for (const forkPath of forkPaths) {
@@ -975,7 +1009,7 @@ export function apply(ctx, config = {}) {
         continue
       }
       try {
-        const child = ctx.sessions.fork(session)
+        const child = await forkLiveSession(ctx, session)
         injectForkNotice(child, paths, session.id)
         maybeAppendSessionEvent(session, SESSION_EVENTS.CONFLICT, {
           sessionId: session.id,
@@ -1052,7 +1086,7 @@ export function apply(ctx, config = {}) {
       reportMeta,
       reportError,
       logger,
-      onForks: (forkPaths) => handleForks(forkPaths),
+      onForks: (forkPaths) => handleForks(forkPaths).catch((error) => logger.warn(`sync conflict session fork failed: ${messageOf(error)} (fork files preserved)`)),
     }
     const engine = resolved.backend === BACKENDS.ENCRYPTED
       ? new EncryptedBackend({

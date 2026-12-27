@@ -21,7 +21,9 @@ import { promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
-import SessionStore from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
+import PersistedSessionData from '@deepseek-ai/dsh-session-data-persisted'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import CommandRuntime from '@deepseek-ai/dsh-commands'
 import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
 import { DURABILITY_TIMEOUT_MS, waitForSessionDurability } from '../lib/durability.mjs'
@@ -35,11 +37,22 @@ async function makeTemp() {
   return { root, clean: () => fs.rm(root, { recursive: true, force: true }) }
 }
 
+/** 用真实 0.4 SessionData 路径创建并公告一个 live 会话。 */
+async function createLiveSession(ctx) {
+  const data = await ctx.sessionData.create(SessionId(`session-${Date.now()}-${Math.random().toString(16).slice(2)}`))
+  const session = ctx.sessions.prepare(data, { mode: 'create' })
+  await data.flush()
+  ctx.sessions.enter(session)
+  ctx.sessions.announce(session)
+  return session
+}
+
 /** 挂载真实的 SessionStore + 真实 JSONL 后端（`compression: none` → 纯 JSONL，可直接断言文本）。 */
 async function mountHost(sessionRoot) {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(JsonlSessionPersistence, { root: sessionRoot, compression: 'none' })
+  await ctx.plugin(PersistedSessionData)
   const deadline = Date.now() + 10_000
   while (ctx.get('sessionPersistence') === undefined && Date.now() < deadline) {
     await new Promise(resolve => setTimeout(resolve, 5))
@@ -80,10 +93,7 @@ test('a turn/end push mirrors the session only after the durability barrier', as
   await fs.mkdir(sessionRoot, { recursive: true })
 
   const ctx = await mountHost(sessionRoot)
-  const session = ctx.sessions.create()
-  const persistence = /** @type {any} */ (ctx.get('sessionPersistence'))
-  const handle = await persistence.create(session.header)
-  t.after(() => handle.close().catch(() => undefined))
+  const session = await createLiveSession(ctx)
 
   session.append('turn/start', { turn: 1 })
   session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
@@ -244,6 +254,7 @@ test('the mounted plugin mirrors a turn/end only after the writer flushed it', a
 
   const ctx = new Context()
   await ctx.plugin(SessionStore)
+  await ctx.plugin(PersistedSessionData)
   await ctx.plugin(CommandRuntime)
   ctx.provide('storageDomain', makeStorageDomain())
   ctx.provide('subprocess', makeSubprocess())
@@ -270,7 +281,7 @@ test('the mounted plugin mirrors a turn/end only after the writer flushed it', a
     return realFlush(session)
   }
 
-  const session = ctx.sessions.create()
+  const session = await createLiveSession(ctx)
   session.append('turn/start', { turn: 1 })
   session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
 
