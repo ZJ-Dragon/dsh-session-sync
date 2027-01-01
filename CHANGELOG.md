@@ -2,11 +2,18 @@
 
 ## [Unreleased]
 
+## [0.6.1] - 2027-01-01
+
+### Fixed
+
+- **DSH 0.2.x installation compatibility.** 0.6.0 added `@deepseek-ai/dsh-session-data` as a (types-only) optional peer. Older hosts such as 0.2.1-alpha.1 still validate declared peers against the runtime and rejected `@zenux/dsh-session-sync@0.6.0` as incompatible. The package is only needed by `types.d.ts` and the 0.4 host provides it, so it is no longer a peer (kept in devDependencies for typechecking); 0.4 behavior is unchanged and 0.2.x installs again.
+- **Compat workflow tarball lookup.** The bare-import and scratch-profile jobs now locate the scoped package's packed file (`zenux-dsh-session-sync-*.tgz`) and run on the 0.2.1-alpha.1 compatibility profile again.
+
 ## [0.6.0] - 2027-01-01
 
 ### Added
 
-- **DeepSeek Harness 0.4 support (verified on 0.4.0-rc.1).** `engines.dsh` now also accepts `>=0.4.0-rc.1 <0.5.0-0`, and every `@deepseek-ai/dsh-*` peer range gains the same window while keeping the 0.2/0.3 ranges. devDependencies move to the 0.4.0-rc.1 wave; the workspace overrides now pin cordis 4.3.0, cosmokit 1.11.0 and schemastery 3.21.0. The optional `@deepseek-ai/dsh-session-data` peer is types-only and marked optional, so older hosts keep installing without it.
+- **DeepSeek Harness 0.4 support (verified on 0.4.0-rc.1).** `engines.dsh` now also accepts `>=0.4.0-rc.1 <0.5.0-0`, and every `@deepseek-ai/dsh-*` peer range gains the same window while keeping the 0.2/0.3 ranges. devDependencies move to the 0.4.0-rc.1 wave; the workspace overrides now pin cordis 4.3.0, cosmokit 1.11.0 and schemastery 3.21.0. A types-only `@deepseek-ai/dsh-session-data` peer was added in 0.6.0 and removed in 0.6.1, because DSH 0.2.x hosts still validate declared peers and rejected it.
 
 ### Changed
 
